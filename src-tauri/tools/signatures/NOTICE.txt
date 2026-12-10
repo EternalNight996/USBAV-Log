@@ -1,0 +1,14 @@
+USBAV-Log 离线特征库
+====================
+
+本目录的 watchlist.bin 由 ClamAV 官方病毒库（main.cvd + daily.cvd）中的
+哈希特征（.hdb MD5 / .hsb SHA256）提取生成，供离线查毒使用。
+
+- 数据来源：Cisco Talos / ClamAV 官方病毒库（https://www.clamav.net）
+- 生成脚本：scripts/build-signatures.py
+- 更新方式：下载新版 main.cvd / daily.cvd 后重新执行脚本，再重新打包
+- 许可：ClamAV 病毒库按 Cisco Talos 的条款分发，商业使用请遵守其条款并保留署名
+
+不包含 ClamAV 可执行程序，本程序使用自带的哈希匹配引擎（Rust 实现）。
+如需完整 ClamAV 引擎（含 PE 段哈希、模式规则），把 clamscan.exe 及数据库放到
+本目录的 ..\clamav\ 下，程序会自动识别（引擎白名单含 clamav）。

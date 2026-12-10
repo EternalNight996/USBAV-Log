@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="USBAV-Log 单色标记">
+  <title>USBAV-Log · 单色标记</title>
+  <desc>单色印刷/水印/雕刻用：currentColor 跟随父级颜色 · 设计：梦神</desc>
+  <g fill="currentColor" fill-rule="evenodd">
+    <path d="M256 56 L392 116 V262 C392 348 330 406 256 436 C182 406 120 348 120 262 V116 Z
+             M256 100 L164 141 V262 C164 325 205 368 256 393 C307 368 348 325 348 262 V141 Z"/>
+    <rect x="246" y="176" width="20" height="128" rx="10"/>
+    <path d="M256 330 L284 300 H228 Z"/>
+    <rect x="196" y="192" width="20" height="34" rx="10"/>
+    <rect x="186" y="182" width="40" height="22" rx="11"/>
+    <rect x="296" y="184" width="20" height="40" rx="10"/>
+    <rect x="286" y="174" width="40" height="22" rx="6"/>
+  </g>
+</svg>

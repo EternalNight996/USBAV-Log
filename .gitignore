@@ -1,0 +1,30 @@
+# ---- 构建产物 ----
+node_modules/
+dist/
+src-tauri/target/
+release/
+.devdata/
+.npmcache/
+
+# ---- 运行数据 ----
+*.db
+*.db-wal
+*.db-shm
+*.log
+quit.ok
+webview.log
+
+# ---- 大体积第三方 / 生成资产（用脚本生成，不入库）----
+src-tauri/tools/clamav/
+src-tauri/tools/signatures/watchlist.bin
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# ---- 本地缓存 ----
+.cache/
+

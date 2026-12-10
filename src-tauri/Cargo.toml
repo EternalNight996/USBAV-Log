@@ -1,0 +1,60 @@
+[package]
+name = "usbav-log"
+version = "0.3.24"
+description = "USBAV-Log · U盘安全归档与追溯系统"
+authors = ["USBAV-Log"]
+edition = "2024"
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+name = "usbav_log_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "sqlite",
+    "chrono",
+    "migrate",
+    "macros",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+md-5 = "0.10"
+aes-gcm = "0.10"
+windows-service = "0.7"
+getrandom = "0.2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rust_xlsxwriter = "0.105"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# 本机 MSVC 14.44 在编译 sqlite3.c（宏极多、命令行超长）时，/Z7 会触发
+# cl D8050「未能将命令行放入调试记录中」。dev 下关掉依赖的调试信息绕开该限制，
+# 本 crate 自身仍保留完整调试信息。
+[profile.dev]
+debug = false
+
+[profile.dev.package."usbav-log"]
+debug = 2
+
+[dev-dependencies]
+zip = { version = "9", default-features = false, features = ["deflate"] }

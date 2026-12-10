@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>USBAV-Log 品牌展示</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        width: 1400px; height: 900px;
+        background: #0d1117;
+        font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+        color: #e6edf3;
+        padding: 44px 48px;
+      }
+      .row { display: flex; gap: 28px; }
+      .card {
+        background: #121821; border: 1px solid #223041; border-radius: 18px; padding: 26px;
+        display: flex; flex-direction: column; gap: 16px;
+      }
+      .card h3 { margin: 0; font-size: 17px; font-weight: 600; color: #9fb0c3; letter-spacing: 1px; }
+      .card p { margin: 0; font-size: 14px; color: #6e7b8a; }
+      .hero { display: flex; align-items: center; gap: 40px; }
+      .hero img { width: 168px; height: 168px; filter: drop-shadow(0 18px 36px rgba(47,129,247,.35)); }
+      .t1 { font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: 1px; }
+      .t1 span { background: linear-gradient(90deg,#2f81f7,#22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .t2 { margin-top: 14px; font-size: 26px; color: #8b98a5; letter-spacing: 2px; }
+      .t3 { margin-top: 16px; font-size: 19px; color: #6e7b8a; }
+      .t3 b { color: #22d3ee; font-weight: 500; }
+      .sizes { display: flex; align-items: end; gap: 26px; }
+      .sizes .s { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #6e7b8a; font-size: 12px; }
+      .light { background: #f6f8fa; color: #0b1220; }
+      .light h3 { color: #57606a; }
+      .light .t2 { color: #57606a; }
+      .light .t3 { color: #6e7b8a; }
+      .light .t3 b { color: #0e9fbf; }
+      .light .t1 span { background: linear-gradient(90deg,#1f6feb,#0e9fbf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .meta { position: absolute; bottom: 22px; right: 48px; font-size: 14px; color: #4b5563; letter-spacing: 1px; }
+    </style>
+  </head>
+  <body>
+    <div class="card" style="margin-bottom: 22px;">
+      <div class="hero">
+        <img src="usbav-log-mark.svg" alt="mark" />
+        <div>
+          <div class="t1">USBAV<span>-Log</span></div>
+          <div class="t2">U 盘安全归档与追溯系统</div>
+          <div class="t3"><b>●</b> by 梦神</div>
+        </div>
+        <div style="margin-left:auto; text-align:right; color:#4b5563; font-size:14px; line-height:1.9;">
+          USB Antivirus Log<br />&amp; Archive System<br /><span style="color:#2f81f7">v0.1 · 2026-12</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:1.15;">
+        <h3>标识尺寸适配</h3>
+        <div class="sizes">
+          <div class="s"><img src="usbav-log-mark.svg" width="96" height="96" /><span>96</span></div>
+          <div class="s"><img src="usbav-log-mark.svg" width="64" height="64" /><span>64</span></div>
+          <div class="s"><img src="usbav-log-mark.svg" width="48" height="48" /><span>48</span></div>
+          <div class="s"><img src="usbav-log-mark-small.svg" width="32" height="32" /><span>32 简化</span></div>
+          <div class="s"><img src="usbav-log-mark-small.svg" width="16" height="16" /><span>16 简化</span></div>
+        </div>
+        <p>≤32px 使用简化版：去三叉戟细节，保留盾牌 + 勾选，确保任务栏/托盘可辨。</p>
+      </div>
+
+      <div class="card light" style="flex:1;">
+        <h3>浅色底</h3>
+        <div style="display:flex; align-items:center; gap:20px;">
+          <img src="usbav-log-mark.svg" width="72" height="72" />
+          <div>
+            <div style="font-size:34px; font-weight:800; line-height:1;">USBAV<span style="color:#1f6feb">-Log</span></div>
+            <div style="margin-top:8px; font-size:16px; color:#57606a; letter-spacing:1.5px;">U 盘安全归档与追溯系统</div>
+          </div>
+        </div>
+        <p style="color:#57606a;">印刷 / 文档 / 合同用浅色底版本，主色降为 #1F6FEB。</p>
+      </div>
+
+      <div class="card" style="flex:.9;">
+        <h3>单色</h3>
+        <div style="display:flex; align-items:center; gap:18px; color:#e6edf3;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64"><g fill="#e6edf3" fill-rule="evenodd"><path d="M256 56 L392 116 V262 C392 348 330 406 256 436 C182 406 120 348 120 262 V116 Z M256 100 L164 141 V262 C164 325 205 368 256 393 C307 368 348 325 348 262 V141 Z"/><rect x="246" y="176" width="20" height="128" rx="10"/><path d="M256 330 L284 300 H228 Z"/><rect x="196" y="192" width="20" height="34" rx="10"/><rect x="186" y="182" width="40" height="22" rx="11"/><rect x="296" y="184" width="20" height="40" rx="10"/><rect x="286" y="174" width="40" height="22" rx="6"/></g></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64"><g fill="#2f81f7" fill-rule="evenodd"><path d="M256 56 L392 116 V262 C392 348 330 406 256 436 C182 406 120 348 120 262 V116 Z M256 100 L164 141 V262 C164 325 205 368 256 393 C307 368 348 325 348 262 V141 Z"/><rect x="246" y="176" width="20" height="128" rx="10"/><path d="M256 330 L284 300 H228 Z"/><rect x="196" y="192" width="20" height="34" rx="10"/><rect x="186" y="182" width="40" height="22" rx="11"/><rect x="296" y="184" width="20" height="40" rx="10"/><rect x="286" y="174" width="40" height="22" rx="6"/></g></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64"><g fill="#8b98a5" fill-rule="evenodd"><path d="M256 56 L392 116 V262 C392 348 330 406 256 436 C182 406 120 348 120 262 V116 Z M256 100 L164 141 V262 C164 325 205 368 256 393 C307 368 348 325 348 262 V141 Z"/><rect x="246" y="176" width="20" height="128" rx="10"/><path d="M256 330 L284 300 H228 Z"/><rect x="196" y="192" width="20" height="34" rx="10"/><rect x="186" y="182" width="40" height="22" rx="11"/><rect x="296" y="184" width="20" height="40" rx="10"/><rect x="286" y="174" width="40" height="22" rx="6"/></g></svg>
+        </div>
+        <p>水印、激光雕刻、单色打印：currentColor 跟随环境。</p>
+      </div>
+    </div>
+
+    <div class="meta">设计：梦神 · USBAV-Log Brand v1.0</div>
+  </body>
+</html>

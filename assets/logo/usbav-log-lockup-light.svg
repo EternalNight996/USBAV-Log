@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img" aria-label="USBAV-Log 品牌组合 · 浅色底">
+  <title>USBAV-Log · 浅色底组合标识</title>
+  <desc>U盘安全归档与追溯系统 · 设计：梦神</desc>
+  <defs>
+    <linearGradient id="tile-ll" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B5FD9"/>
+      <stop offset="0.55" stop-color="#2F81F7"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="gloss-ll" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#001A33" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="trident-ll" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F6FEB"/>
+      <stop offset="1" stop-color="#0F4FBF"/>
+    </linearGradient>
+    <linearGradient id="log-ll" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F6FEB"/>
+      <stop offset="1" stop-color="#0E9FBF"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(36 62)">
+    <rect width="176" height="176" rx="40" fill="url(#tile-ll)"/>
+    <rect width="176" height="176" rx="40" fill="url(#gloss-ll)"/>
+    <g transform="scale(0.34375)">
+      <path d="M256 86 L376 138 V266 C376 340 322 392 256 418 C190 392 136 340 136 266 V138 Z" fill="#FFFFFF" fill-opacity="0.98"/>
+      <path d="M256 106 L356 150 V266 C356 328 311 371 256 394 C201 371 156 328 156 266 V150 Z" fill="#0B1220" fill-opacity="0.05"/>
+      <rect x="244" y="172" width="24" height="152" rx="12" fill="url(#trident-ll)"/>
+      <path d="M256 340 L286 308 H226 Z" fill="url(#trident-ll)"/>
+      <path d="M256 242 L208 216 V198" fill="none" stroke="url(#trident-ll)" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="208" cy="190" r="15" fill="url(#trident-ll)"/>
+      <path d="M256 272 L304 246 V224" fill="none" stroke="url(#trident-ll)" stroke-width="18" stroke-linecap="round"/>
+      <rect x="291" y="196" width="26" height="26" rx="5" fill="url(#trident-ll)"/>
+      <g fill="#2F81F7" fill-opacity="0.55">
+        <rect x="196" y="352" width="120" height="10" rx="5"/>
+        <rect x="196" y="372" width="86" height="10" rx="5"/>
+      </g>
+    </g>
+  </g>
+
+  <g font-family="'Segoe UI Semibold','Segoe UI','Microsoft YaHei UI',system-ui,sans-serif">
+    <text x="248" y="150" font-size="82" font-weight="700" letter-spacing="1.5" fill="#0B1220">USBAV</text>
+    <text x="248" y="150" font-size="82" font-weight="700" letter-spacing="1.5" fill="url(#log-ll)" dx="246">-Log</text>
+    <text x="250" y="198" font-size="29" font-weight="400" letter-spacing="2" fill="#57606A">U 盘安全归档与追溯系统</text>
+    <g transform="translate(250 236)">
+      <circle cx="4" cy="-6" r="5" fill="#0E9FBF"/>
+      <text x="20" y="0" font-size="21" font-weight="500" letter-spacing="1" fill="#6E7B8A">by 梦神</text>
+    </g>
+  </g>
+</svg>
