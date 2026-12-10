@@ -149,7 +149,7 @@ usbav-log.exe --watchdog | --kiosk-lock on|off
 
 ## 📚 Docs
 
-Start with [docs/00 方案](docs/00-产品方案.md), [docs/18 服务化](docs/18-v0.3.0-服务化.md),
+Start with [docs/00 方案](docs/00-功能与技术方案.md), [docs/18 服务化](docs/18-v0.3.0-服务化.md),
 [docs/22 人工授权](docs/22-人工授权模式.md), [docs/40 ClamAV 内置](docs/40-v0.3.24-ClamAV内置.md).
 
 ---
