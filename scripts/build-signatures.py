@@ -21,8 +21,13 @@ import struct
 import sys
 import tarfile
 
-CVD_DIR = r"F:\MengBotJob\USBAV-Log\.devdata\cvd"
-OUT = r"F:\MengBotJob\USBAV-Log\src-tauri\tools\signatures\watchlist.bin"
+# 路径不写死：默认取仓库下 .devdata/cvd 与 src-tauri/tools/signatures
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CVD_DIR = os.environ.get("USBAV_CVD_DIR", os.path.join(REPO, ".devdata", "cvd"))
+OUT = os.environ.get(
+    "USBAV_WATCHLIST_OUT",
+    os.path.join(REPO, "src-tauri", "tools", "signatures", "watchlist.bin"),
+)
 
 
 def open_cvd(path):

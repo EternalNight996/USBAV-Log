@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/version-0.3.24--beta-orange" alt="version" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="platform" />
   <img src="https://img.shields.io/badge/stack-Tauri%202%20%2B%20Rust%20%2B%20SQLite-5c2d91" alt="stack" />
-  <img src="https://img.shields.io/badge/license-Proprietary-lightgrey" alt="license" />
+  <img src="https://img.shields.io/badge/license-Source--Available-lightgrey" alt="license" />
 </p>
 
 [English](README.en.md) · **简体中文（默认）**
@@ -252,7 +252,8 @@ usbav-log/
 
 ## 📄 许可与第三方
 
-- 本项目为**内部/商业项目**，未开源授权，保留所有权利；
+- 本仓库**源码公开、但未授予开源许可**：可审阅/评估，商用与再分发需书面授权，详见 [LICENSE](LICENSE)；
+- 仓库**不包含** ClamAV 可执行文件与病毒库（用 `scripts/install-clamav.ps1` 生成），因此不随仓库分发 GPL 组件；
 - 第三方组件：**ClamAV 1.5.5**（GPLv2，病毒库由 Cisco Talos 分发）、Tauri、React、sqlx 等，
   许可与署名见 `src-tauri/tools/clamav/NOTICE.txt` 与依赖清单；
 - 对外分发前需确认 GPL 义务（提供对应源码）与病毒库使用条款。

@@ -154,6 +154,8 @@ text(40, 884, "数据流总结：官方 cvd → 构建提取 watchlist.bin → �
 text(40, 908, "关键路径：<安装目录>" + chr(92) + "tools" + chr(92) + "signatures" + chr(92) + "watchlist.bin；数据库：%PROGRAMDATA%" + chr(92) + "USBAV-Log" + chr(92) + "usbav.db（服务模式）", 12, MUTED)
 text(40, 932, "扫描耗时：26,127 文件 / 56.7 GB ≈ 1.3 秒（启发式 + hashdb）；Defender 全盘深扫 5–20 分钟，默认跳过", 12, MUTED)
 
-out = r"F:\MengBotJob\USBAV-Log\docs\assets\signature-workflow.png"
+import os
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+out = os.environ.get("USBAV_TOPO_OUT", os.path.join(REPO, "docs", "assets", "signature-workflow.png"))
 img.save(out)
 print("saved", out, img.size)
