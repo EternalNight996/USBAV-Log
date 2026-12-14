@@ -90,6 +90,7 @@ export interface ActiveRow {
   threats: number;
   engines: string;
   fs_type: string;
+  max_severity: number;
   simulated: boolean;
 }
 
@@ -244,6 +245,7 @@ export interface ScanLive {
   files_done: number;
   files_total: number;
   threats: number;
+  error: string;
 }
 export interface EngineInfo {
   id: string;

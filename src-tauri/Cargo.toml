@@ -1,6 +1,6 @@
 [package]
 name = "usbav-log"
-version = "0.3.24"
+version = "0.3.25"
 description = "USBAV-Log · U盘安全归档与追溯系统"
 authors = ["USBAV-Log"]
 edition = "2024"

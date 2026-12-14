@@ -3,7 +3,7 @@
 <p align="center"><img src="assets/logo/png/mark-256.png" width="96" alt="USBAV-Log" /></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.24--beta-orange" alt="version" />
+  <img src="https://img.shields.io/badge/version-0.3.25--beta-orange" alt="version" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="platform" />
   <img src="https://img.shields.io/badge/stack-Tauri%202%20%2B%20Rust%20%2B%20SQLite-5c2d91" alt="stack" />
   <img src="https://img.shields.io/badge/license-Source--Available-lightgrey" alt="license" />
@@ -111,7 +111,7 @@
 
 ```powershell
 # 安装（会注册服务、启动监测、加固服务权限）
-.\USBAV-Log_0.3.24_x64-setup.exe
+.\USBAV-Log_0.3.25_x64-setup.exe
 
 # 确认服务
 sc query USBAV-Log
@@ -124,7 +124,7 @@ sc query USBAV-Log
 ### 方式二：绿色版
 
 ```powershell
-Expand-Archive .\USBAV-Log_0.3.24_portable.zip -DestinationPath .\usbav
+Expand-Archive .\USBAV-Log_0.3.25_portable.zip -DestinationPath .\usbav
 .\usbav\USBAV-Log.exe
 ```
 
@@ -240,7 +240,7 @@ usbav-log/
 
 - 测试：**20 项全绿**（命名/DPAPI/保留期/权限/导出/隔离流程/扫描/编号）
 - 真机验证：aigo U397（232 GB，exFAT），插拔事件、扫描、编号、命名、证据包均实测
-- 版本：**0.3.24-beta**（未经业主明文批准不作为正式版）
+- 版本：**0.3.25-beta**（未经业主明文批准不作为正式版）
 
 已知限制：
 

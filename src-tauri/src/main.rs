@@ -179,6 +179,19 @@ fn main() {
     }
 
     // 无界面扫描：usbav-log.exe --scan <目录>
+    // 扫描工作进程：usbav-log.exe --scan-worker <event_id> <root> <usb_no> <db_path> [simulated]
+    if let Some(pos) = args.iter().position(|a| a == "--scan-worker") {
+        usbav_log_lib::init_tracing();
+        let get = |i: usize| args.get(pos + i).cloned().unwrap_or_default();
+        let event_id: i64 = get(1).parse().unwrap_or(0);
+        let root = get(2);
+        let usb_no = get(3);
+        let db_path = get(4);
+        let simulated = get(5) == "1";
+        let code = usbav_log_lib::scan_worker::run(event_id, root, usb_no, db_path, simulated);
+        std::process::exit(code);
+    }
+
     if let Some(pos) = args.iter().position(|a| a == "--scan") {
         let root = args
             .get(pos + 1)

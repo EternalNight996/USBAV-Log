@@ -1007,3 +1007,76 @@ mark.hl {
   gap: 10px;
   flex-wrap: wrap;
 }
+/* 可疑（中危）：黄色强调，不冒充高危 */
+.online-card.has-watch {
+  border-color: rgba(210, 153, 34, 0.5);
+  border-left-color: #d29922;
+  background: linear-gradient(160deg, rgba(210, 153, 34, 0.10) 0%, #16130d 55%);
+}
+
+.online-card.has-watch .online-label,
+.online-card.has-watch .meta-v {
+  color: #e3b341;
+}
+
+.online-card.has-watch .meta-k {
+  color: #c9a75a;
+}
+
+/* 低危提示：灰色，不必让人紧张 */
+.online-card.has-note {
+  border-left-color: #6e7681;
+}
+
+.threat-line.watch {
+  background: rgba(210, 153, 34, 0.12);
+  border-color: rgba(210, 153, 34, 0.45);
+  color: #e3b341;
+}
+
+.threat-line.watch .threat-dot {
+  background: #d29922;
+}
+
+.threat-line.note {
+  background: rgba(110, 118, 129, 0.12);
+  border-color: rgba(110, 118, 129, 0.4);
+  color: #9aa4b2;
+}
+
+.threat-line.note .threat-dot {
+  background: #6e7681;
+}
+.threat-confirm.watch {
+  background: rgba(210, 153, 34, 0.10);
+  border-color: rgba(210, 153, 34, 0.45);
+  color: #e3b341;
+}
+
+.threat-confirm.watch strong { color: #d29922; }
+
+.threat-confirm.note {
+  background: rgba(110, 118, 129, 0.10);
+  border-color: rgba(110, 118, 129, 0.4);
+  color: #9aa4b2;
+}
+
+.threat-confirm.note strong { color: #c9d4e3; }
+
+.threat-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.threat-filter select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #0f141b;
+  color: var(--text);
+  border: 1px solid var(--line);
+}

@@ -392,6 +392,7 @@ pub struct ActiveRow {
     pub threats: i64,
     pub engines: String,
     pub fs_type: String,
+    pub max_severity: i64,
     pub simulated: bool,
 }
 
@@ -403,7 +404,11 @@ pub async fn list_active(state: State<'_, AppState>) -> Result<Vec<ActiveRow>, S
                 e.station_code, e.verdict, e.fs_type,
                 COALESCE(s.name_zh, e.station_code) AS station_name,
                 COALESCE(d.usb_no, '') AS usb_no, COALESCE(d.simulated, 0) AS simulated,
-                COALESCE(j.threats, 0) AS threats, COALESCE(j.engine, '') AS engines
+                COALESCE(j.threats, 0) AS threats, COALESCE(j.engine, '') AS engines,
+                COALESCE((SELECT MAX(CASE t.severity
+                                      WHEN 'critical' THEN 4 WHEN 'high' THEN 3
+                                      WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END)
+                            FROM threats t WHERE t.scan_job_id = j.id), 0) AS max_sev
            FROM active_drives a
            JOIN insert_events e ON e.id = a.event_id
            LEFT JOIN devices d ON d.id = e.device_id
@@ -473,6 +478,7 @@ pub async fn list_active(state: State<'_, AppState>) -> Result<Vec<ActiveRow>, S
             threats: r.get("threats"),
             engines: r.get("engines"),
             fs_type: r.get("fs_type"),
+            max_severity: r.get("max_sev"),
             simulated: r.get::<i64, _>("simulated") != 0,
         })
         .collect())
@@ -536,6 +542,18 @@ pub async fn start_scan(
     } else {
         root_path
     };
+
+    // 容灾：把上一次残留的"扫描中"任务标记为失败，避免界面永远停在进度条
+    let _ = sqlx::query(
+        "UPDATE scan_jobs SET status = 'failed',
+                error = COALESCE(NULLIF(error, ''), 'stale: 上次扫描未正常结束（已自动清理）'),
+                finished_at = ?
+          WHERE insert_event_id = ? AND status IN ('scanning', 'enumerating')",
+    )
+    .bind(numbering::now_ts())
+    .bind(event_id)
+    .execute(&state.db.pool)
+    .await;
 
     crate::device::spawn_scan(Some(app), state.db.pool.clone(), event_id, usb_no, root, state.db.path.clone(), false);
     Ok(())
@@ -1719,6 +1737,7 @@ pub struct ScanLive {
     pub files_done: i64,
     pub files_total: i64,
     pub threats: i64,
+    pub error: String,
 }
 
 /// 当前扫描进度（服务写库、GUI 轮询）
@@ -1727,7 +1746,7 @@ pub async fn scan_live(state: State<'_, AppState>) -> Result<Option<ScanLive>, S
     use sqlx::Row;
     let row = sqlx::query(
         "SELECT j.id, j.insert_event_id, j.progress_percent, j.current_path, j.status,
-                j.files_done, j.files_total, j.threats
+                j.files_done, j.files_total, j.threats, j.error
            FROM scan_jobs j
           WHERE j.insert_event_id IS NOT NULL
           ORDER BY j.id DESC LIMIT 1",
@@ -1744,6 +1763,7 @@ pub async fn scan_live(state: State<'_, AppState>) -> Result<Option<ScanLive>, S
         files_done: r.get("files_done"),
         files_total: r.get("files_total"),
         threats: r.get("threats"),
+        error: r.get("error"),
     }))
 }
 // ================= 引擎状态 =================
@@ -2163,4 +2183,53 @@ pub async fn hashlist_count(state: State<'_, AppState>) -> Result<i64, String> {
         .await
         .map_err(|e| e.to_string())?;
     Ok(n)
+}
+/// 用户手动结束扫描：杀掉扫描工作进程 + 标记任务失败
+#[tauri::command]
+pub async fn cancel_scan(
+    state: State<'_, AppState>,
+    event_id: i64,
+) -> Result<i64, String> {
+    crate::auth::require(&state.session, &[])?;
+
+    // 1) 本进程内登记的扫描子进程（界面自己启动的）
+    let killed = crate::scanproc::kill(event_id);
+
+    // 2) 服务模式：让服务也杀一次（服务进程有自己的登记表）
+    let fresh = sqlx::query_scalar::<_, String>(
+        "SELECT updated_at FROM policies WHERE key = 'runtime.heartbeat'",
+    )
+    .fetch_optional(&state.db.pool)
+    .await
+    .ok()
+    .flatten()
+    .and_then(|ts| chrono::DateTime::parse_from_rfc3339(ts.trim_matches('"')).ok())
+    .map(|t| (chrono::Utc::now() - t.with_timezone(&chrono::Utc)).num_seconds() < 15)
+    .unwrap_or(false);
+    if fresh {
+        let _ = sqlx::query(
+            "INSERT INTO control_commands(cmd, arg, note, created_at)
+             VALUES('cancel_scan', ?, 'user cancel', ?)",
+        )
+        .bind(event_id)
+        .bind(numbering::now_ts())
+        .execute(&state.db.pool)
+        .await;
+    }
+
+    let n = sqlx::query(
+        "UPDATE scan_jobs SET status = 'interrupted', error = '用户手动结束扫描', finished_at = ?
+          WHERE insert_event_id = ? AND status IN ('scanning', 'enumerating')",
+    )
+    .bind(numbering::now_ts())
+    .bind(event_id)
+    .execute(&state.db.pool)
+    .await
+    .map_err(|e| e.to_string())?
+    .rows_affected();
+
+    tracing::info!(
+        "用户结束扫描 event={event_id} killed_worker={killed} jobs_marked={n}"
+    );
+    Ok(n as i64)
 }

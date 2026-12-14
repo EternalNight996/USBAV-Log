@@ -12,6 +12,8 @@ pub mod numbering;
 pub mod ops;
 pub mod quarantine;
 pub mod scan;
+pub mod scanproc;
+pub mod scan_worker;
 pub mod service;
 pub mod probe;
 
@@ -101,6 +103,27 @@ pub fn run() {
             });
             if service_running {
                 tracing::info!("检测到 USBAV-Log 服务在运行：GUI 以客户端模式启动（不重复监测）");
+            }
+
+            // 启动对账：上次异常退出时残留的"扫描中"任务一律标记失败，
+            // 否则界面会永远停在进度条（扫描现在跑在子进程，重启后必然已不在）
+            {
+                let n = tauri::async_runtime::block_on(async {
+                    sqlx::query(
+                        "UPDATE scan_jobs SET status='failed',
+                                error=COALESCE(NULLIF(error,''),'stale: 程序重启前的扫描未结束'),
+                                finished_at=?
+                          WHERE status IN ('scanning','enumerating')",
+                    )
+                    .bind(numbering::now_ts())
+                    .execute(&db.pool)
+                    .await
+                    .map(|r| r.rows_affected())
+                    .unwrap_or(0)
+                });
+                if n > 0 {
+                    tracing::warn!("启动对账：清理残留扫描任务 {n} 个");
+                }
             }
 
             // 首次启动建管理员账号（默认 PIN 123456，可用 USBAV_ADMIN_PIN 覆盖）
@@ -307,6 +330,7 @@ pub fn run() {
             commands::defender_deep_scan,
             commands::deep_scan_status,
             commands::deep_scan_stop,
+            commands::cancel_scan,
             commands::import_hashlist,
             commands::clear_hashlist,
             commands::hashlist_count,
@@ -322,6 +346,8 @@ pub fn run() {
         .run(|app_handle, event| {
             // 退出前把还开着的会话闭合，保证每次插入都有对应的拔出记录
             if let tauri::RunEvent::Exit = event {
+                // 退出时确保扫描子进程一起结束，避免残留
+                crate::scanproc::kill_all();
                 let state = app_handle.state::<AppState>();
                 let pool = state.db.pool.clone();
                 let active = state.active.clone();

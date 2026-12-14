@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, fmtBytes } from "../api";
+import { maxSev, rank } from "../sev";
 import type { ScanProgress, ScanSummary } from "../types";
 
 interface Props {
@@ -33,6 +34,7 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
   // 真实进度只每 1.2 秒更新一次，看起来会"卡住"。这里做平滑推进：
   // 显示值 = max(真实进度, 本地缓动值)，缓动值每 140ms 涨一点，封顶 96%，完成时才到 100%。
   const [eased, setEased] = useState(0);
+  const [minSev, setMinSev] = useState(0);
   useEffect(() => {
     if (done) {
       setEased(100);
@@ -51,6 +53,11 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
   if (!progress && !summary && !error) return null;
 
   const shownPercent = done ? 100 : Math.max(percent, Math.min(96, eased));
+  const topSev = maxSev(threats);
+  const topRank = rank(topSev ?? undefined);
+  const visibleThreats = threats.filter((t) => rank(t.severity) >= minSev);
+  const highCount = threats.filter((t) => rank(t.severity) >= 3).length;
+  const midCount = threats.filter((t) => rank(t.severity) === 2).length;
 
   return (
     <div className="modal-mask">
@@ -62,7 +69,11 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
               : done
                 ? verdict === "clean"
                   ? "扫描完成 · 未发现威胁"
-                  : `扫描完成 · 发现 ${threats.length} 项威胁`
+                  : topRank >= 3
+                    ? `扫描完成 · 发现 ${threats.length} 项威胁`
+                    : topRank === 2
+                      ? `扫描完成 · 发现 ${threats.length} 项可疑文件`
+                      : `扫描完成 · ${threats.length} 项低风险提示`
                 : "正在扫描 U 盘"}
           </h2>
           <span className="modal-sub">
@@ -79,11 +90,14 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
           <>
             <div className="modal-body">
               {done && threats.length > 0 && requireAck && (
-                <div className="threat-confirm">
-                  <strong>需要你确认</strong>
+                <div className={`threat-confirm ${topRank >= 3 ? "" : topRank === 2 ? "watch" : "note"}`}>
+                  <strong>{topRank >= 3 ? "需要你确认" : topRank === 2 ? "建议确认" : "低风险提示"}</strong>
                   <span>
-                    该 U 盘发现 {threats.length} 项威胁（病毒 / 木马 / 高危文件）。请确认是否继续使用；
-                    未确认前不会放行，也不会自动删除任何文件。
+                    {topRank >= 3
+                      ? `该 U 盘发现 ${highCount} 项高危威胁（病毒 / 木马 / 高危文件），请确认是否继续使用；未确认前不会放行，也不会自动删除任何文件。`
+                      : topRank === 2
+                        ? `该 U 盘发现 ${midCount} 项可疑文件（如根目录安装包、双扩展名），通常是残留安装包而非病毒；请确认是否放行。`
+                        : `该 U 盘仅有 ${threats.length} 项低风险提示（如快捷方式），可选择忽略。`}
                   </span>
                 </div>
               )}
@@ -115,6 +129,20 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
               </div>
 
               {done && threats.length > 0 && (
+                <div className="threat-filter">
+                  <span>筛选：</span>
+                  <select value={minSev} onChange={(e) => setMinSev(Number(e.target.value))}>
+                    <option value={0}>全部（{threats.length}）</option>
+                    <option value={2}>中危以上（{highCount + midCount}）</option>
+                    <option value={3}>仅高危（{highCount}）</option>
+                  </select>
+                  {threats.length - visibleThreats.length > 0 && (
+                    <span className="hint">已隐藏 {threats.length - visibleThreats.length} 条低风险</span>
+                  )}
+                </div>
+              )}
+
+              {done && threats.length > 0 && (
                 <table className="threat-table">
                   <thead>
                     <tr>
@@ -126,7 +154,7 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
                     </tr>
                   </thead>
                   <tbody>
-                    {threats.map((t, i) => (
+                    {visibleThreats.map((t, i) => (
                       <tr key={`${t.path}-${i}`}>
                         <td>
                           <span className={`badge ${severityClass(t.severity)}`}>{t.severity}</span>
@@ -289,7 +317,25 @@ export default function ScanModal({ progress, summary, error, onClose, onRescan,
                   </button>
                 </>
               ) : (
-                <span className="hint">扫描进行中，请勿拔出 U 盘…</span>
+                <>
+                  <span className="hint">扫描进行中，请勿拔出 U 盘…</span>
+                  <button
+                    className="ghost"
+                    type="button"
+                    title="扫描卡住时用；会结束本次扫描（已检出结果保留）"
+                    onClick={async () => {
+                      if (!window.confirm("结束本次扫描？已检出的结果会保留。")) return;
+                      try {
+                        if (progress) await api.cancelScan(progress.event_id);
+                      } catch (e) {
+                        console.error(e);
+                      }
+                      onClose();
+                    }}
+                  >
+                    结束扫描
+                  </button>
+                </>
               )}
             </div>
           </>

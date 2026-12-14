@@ -114,6 +114,13 @@ async fn run_pending_commands(db: &crate::db::Db) -> Result<()> {
                     .map(|_| "scan_started".to_string()),
                 None => Err(anyhow::anyhow!("缺少 event_id")),
             },
+            "cancel_scan" => match arg {
+                Some(event_id) => {
+                    let killed = crate::scanproc::kill(event_id);
+                    Ok(if killed { "cancelled".to_string() } else { "no_worker".to_string() })
+                }
+                None => Err(anyhow::anyhow!("缺少 event_id")),
+            },
             "rename" => match arg {
                 Some(event_id) => crate::ops::rename_volume(&db.pool, event_id)
                     .await

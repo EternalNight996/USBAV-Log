@@ -71,6 +71,57 @@ pub fn spawn_scan(
     db_path: std::path::PathBuf,
     simulated: bool,
 ) {
+    // 默认把扫描放到独立工作进程：U 盘中途掉线时同步 I/O 可能永久阻塞，
+    // 只有子进程能被 taskkill 杀掉；父进程（界面/服务/explorer）不受影响。
+    // USBAV_SCAN_INPROC=1 可回退到进程内执行（排查用）。
+    let inproc = std::env::var("USBAV_SCAN_INPROC")
+        .map(|v| v == "1")
+        .unwrap_or(false);
+    if !inproc {
+        if let Ok(exe) = std::env::current_exe() {
+            let drive: String = root.chars().take(2).collect();
+            let max_secs: u64 = std::env::var("USBAV_SCAN_MAX_SECONDS")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(20);
+            let mut cmd = std::process::Command::new(&exe);
+            cmd.args([
+                "--scan-worker",
+                &event_id.to_string(),
+                &root,
+                &usb_no,
+                &db_path.display().to_string(),
+                if simulated { "1" } else { "0" },
+            ])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+                cmd.creation_flags(CREATE_NO_WINDOW);
+            }
+            match cmd.spawn() {
+                Ok(child) => {
+                    let pid = child.id();
+                    crate::scanproc::register(event_id, pid, drive, root.clone(), max_secs);
+                    crate::scanproc::spawn_monitor(event_id, pool, max_secs);
+                    std::thread::spawn(move || {
+                        let mut child = child;
+                        let _ = child.wait();
+                        crate::scanproc::unregister(event_id);
+                    });
+                    info!("扫描已交给工作进程 pid={pid}（event {event_id}）");
+                    return;
+                }
+                Err(e) => {
+                    warn!("扫描工作进程启动失败，回退进程内执行: {e}");
+                }
+            }
+        }
+    }
+
     let app_for_sink = app.clone();
     let sink: scan::ProgressSink = Arc::new(move |p: scan::ScanProgress| {
         if let Some(a) = &app_for_sink {
@@ -86,8 +137,7 @@ pub fn spawn_scan(
         simulated,
     };
     tauri::async_runtime::spawn(async move {
-        // 稍等一下：插入瞬间前端可能还没挂上监听，延时让「插盘即弹窗」的观感成立
-        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
         match scan::run(pool, req, sink).await {
             Ok(summary) => {
                 if let Some(a) = &app {
@@ -105,8 +155,7 @@ pub fn spawn_scan(
             }
         }
     });
-}
-pub fn new_active_map() -> ActiveMap {
+}pub fn new_active_map() -> ActiveMap {
     Arc::new(Mutex::new(HashMap::new()))
 }
 

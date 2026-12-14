@@ -3,7 +3,7 @@
 <p align="center"><img src="assets/logo/png/mark-256.png" width="96" alt="USBAV-Log" /></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.24--beta-orange" alt="version" />
+  <img src="https://img.shields.io/badge/version-0.3.25--beta-orange" alt="version" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="platform" />
   <img src="https://img.shields.io/badge/stack-Tauri%202%20%2B%20Rust%20%2B%20SQLite-5c2d91" alt="stack" />
   <img src="https://img.shields.io/badge/license-Source--Available-lightgrey" alt="license" />
@@ -106,7 +106,7 @@ and commands are audited by construction.
 ### Installer (recommended)
 
 ```powershell
-.\USBAV-Log_0.3.24_x64-setup.exe    # registers service, starts monitoring
+.\USBAV-Log_0.3.25_x64-setup.exe    # registers service, starts monitoring
 sc query USBAV-Log
 
 # first login: admin / 123456  (override with USBAV_ADMIN_PIN)
@@ -115,7 +115,7 @@ sc query USBAV-Log
 ### Portable
 
 ```powershell
-Expand-Archive .\USBAV-Log_0.3.24_portable.zip -DestinationPath .\usbav
+Expand-Archive .\USBAV-Log_0.3.25_portable.zip -DestinationPath .\usbav
 .\usbav\USBAV-Log.exe
 ```
 
@@ -178,7 +178,7 @@ release require explicit confirmation. Auto-quarantine code was removed; retenti
 
 - Tests: **20 passing**
 - Real hardware verified: aigo U397 (232 GB, exFAT) — plug/unplug, scan, numbering, rename, evidence
-- Version: **0.3.24-beta** (not a stable release without owner approval)
+- Version: **0.3.25-beta** (not a stable release without owner approval)
 
 ---
 

@@ -114,6 +114,17 @@ export default function App() {
             total_files: live.files_total,
             current: live.current,
           } as ScanProgress);
+        } else if (
+          live.status === "failed" ||
+          live.status === "timeout" ||
+          live.status === "interrupted" ||
+          live.status === "error"
+        ) {
+          setScanProgress(null);
+          setScanError({
+            event_id: live.event_id,
+            message: live.error || live.current || "扫描已结束（可能是超时、卡住被清理或手动取消）",
+          });
         } else if (live.status === "done" && live.job_id !== shownJob.current) {
           shownJob.current = live.job_id;
           setScanProgress(null);

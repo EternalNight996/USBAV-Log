@@ -259,17 +259,76 @@ pub async fn run(pool: SqlitePool, req: ScanRequest, sink: ProgressSink) -> Resu
         }
     }
 
+    // 盘已掉线：直接中止，避免对不存在的卷做阻塞 I/O
+    let drive_letter: String = req.root.to_string_lossy().chars().take(2).collect();
+    if !crate::scanproc::drive_exists(&drive_letter) {
+        let ts = crate::numbering::now_ts();
+        let _ = sqlx::query(
+            "UPDATE scan_jobs SET status='interrupted', error='U盘已拔出，扫描中止', finished_at=?
+              WHERE id = ?",
+        )
+        .bind(&ts)
+        .bind(job_id)
+        .execute(&pool)
+        .await;
+        anyhow::bail!("U盘已拔出，扫描中止");
+    }
+
     let hits = Arc::new(std::sync::Mutex::new(Vec::<(String, engine::Hit)>::new()));
     let counter = Arc::new(AtomicU64::new(0));
     let mut used: Vec<String> = Vec::new();
 
+    // 总时限：超过就把剩余引擎跳过，保证"插盘扫描不超过 N 秒"
+    let scan_deadline_secs = sqlx::query_scalar::<_, String>(
+        "SELECT value FROM policies WHERE key = 'scan.max_seconds'",
+    )
+    .fetch_optional(&pool)
+    .await
+    .ok()
+    .flatten()
+    .and_then(|v| v.trim_matches('"').parse::<u64>().ok())
+    .unwrap_or(20);
+
     for engine in engines {
+        if started.elapsed().as_secs() >= scan_deadline_secs {
+            let id = engine.id().to_string();
+            engine_errors.push(format!(
+                "{id}: 超过总时限 {scan_deadline_secs} 秒，已跳过（可调 scan.max_seconds）"
+            ));
+            continue;
+        }
         let id = engine.id().to_string();
         let label = engine.label();
+        if !crate::scanproc::drive_exists(&drive_letter) {
+            engine_errors.push(format!("{id}: U盘已拔出，跳过"));
+            let ts = crate::numbering::now_ts();
+            let _ = sqlx::query(
+                "UPDATE scan_jobs SET status='interrupted',
+                        error=COALESCE(NULLIF(error,''),'U盘已拔出，扫描中止'), finished_at=?
+                  WHERE id = ? AND status IN ('scanning','enumerating')",
+            )
+            .bind(&ts)
+            .bind(job_id)
+            .execute(&pool)
+            .await;
+            anyhow::bail!("U盘已拔出，扫描中止");
+        }
         if !engine.available() {
             engine_errors.push(format!("{id}: 不可用（未配置）"));
             continue;
         }
+
+        // 单引擎超时：卡住就跳过，保证扫描最终一定能结束
+        let engine_timeout = sqlx::query_scalar::<_, String>(
+            "SELECT value FROM policies WHERE key = 'scan.engine_timeout_sec'",
+        )
+        .fetch_optional(&pool)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|v| v.trim_matches('"').parse::<u64>().ok())
+        .unwrap_or(90);
+        let engine_started = Instant::now();
 
         // 批处理引擎不参与逐文件进度，避免进度条回退
         let files_for_engine = if engine.is_batch() { Vec::new() } else { files.clone() };
@@ -278,7 +337,7 @@ pub async fn run(pool: SqlitePool, req: ScanRequest, sink: ProgressSink) -> Resu
         let totals = (total_files, total_bytes);
         let started_cb = started;
 
-        let result = tokio::task::spawn_blocking(move || {
+        let engine_task = tokio::task::spawn_blocking(move || {
             let mut done_files = 0u64;
             let mut done_bytes = 0u64;
             let mut last_emit = Instant::now();
@@ -307,9 +366,21 @@ pub async fn run(pool: SqlitePool, req: ScanRequest, sink: ProgressSink) -> Resu
                 }
             };
             engine.scan(&files_for_engine, &mut tick)
-        })
+        });
+
+        let result = match tokio::time::timeout(
+            std::time::Duration::from_secs(engine_timeout),
+            engine_task,
+        )
         .await
-        .context("扫描任务失败")?;
+        {
+            Ok(joined) => joined.context("扫描任务失败")?,
+            Err(_) => {
+                warn!("引擎 {id} 超时（{engine_timeout}s），已跳过");
+                engine_errors.push(format!("{id}: 超时 {engine_timeout} 秒，已跳过"));
+                continue;
+            }
+        };
 
         match result {
             Ok(list) => {
@@ -321,7 +392,7 @@ pub async fn run(pool: SqlitePool, req: ScanRequest, sink: ProgressSink) -> Resu
                 drop(guard);
                 counter.store(total_hits, Ordering::Relaxed);
                 used.push(format!("{id}:{label}"));
-                info!("引擎 {id} 完成，累计命中 {total_hits}");
+                info!("引擎 {id} 完成（{:?}），累计命中 {total_hits}", engine_started.elapsed());
             }
             Err(e) => {
                 warn!("引擎 {id} 失败: {e}");

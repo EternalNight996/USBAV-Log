@@ -90,6 +90,7 @@ export const api = {
   runtimeMode: () => invoke<string>("runtime_mode"),
   submitCommand: (cmd: string, arg?: number) =>
     invoke<string>("submit_command", { cmd, arg }),
+  cancelScan: (eventId: number) => invoke<number>("cancel_scan", { eventId }),
   forceRepaint: () => invoke<void>("force_repaint"),
   focusMain: () => invoke<void>("focus_main"),
   deleteThreats: (eventId: number) => invoke<string>("delete_threats", { eventId }),

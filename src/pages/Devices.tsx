@@ -75,8 +75,13 @@ export default function Devices({
   async function rename(a: ActiveRow) {
     setBusy(`name-${a.event_id}`);
     try {
-      const label = await api.renameVolume(a.event_id);
-      setExportInfo({ text: `已把 ${a.drive} 命名为 ${label}`, path: "" });
+      if (mode === "service") {
+        const label = await api.submitCommand("rename", a.event_id);
+        setExportInfo({ text: `已把 ${a.drive} 命名为 ${label}`, path: "" });
+      } else {
+        const label = await api.renameVolume(a.event_id);
+        setExportInfo({ text: `已把 ${a.drive} 命名为 ${label}`, path: "" });
+      }
       await load();
     } catch (e) {
       setExportInfo({ text: `命名失败：${e}`, path: "" });
@@ -115,7 +120,12 @@ export default function Devices({
               title="把所有当前插着的 U 盘卷标改成「工站-编号」"
               onClick={async () => {
                 try {
-                  setRenameResults(await api.renameAll());
+                  if (mode === "service") {
+                    const raw = await api.submitCommand("rename_all");
+                    setExportInfo({ text: `一键命名（服务执行）：${raw}`, path: "" });
+                  } else {
+                    setRenameResults(await api.renameAll());
+                  }
                   await load();
                 } catch (e) {
                   setExportInfo({ text: `批量命名失败：${e}`, path: "" });
@@ -175,7 +185,17 @@ export default function Devices({
         <div className="online-grid">
           {active.map((a) => (
             <div
-              className={`online-card ${a.threats > 0 ? "has-threat" : a.verdict === "clean" ? "is-clean" : ""}`}
+              className={`online-card ${
+                a.max_severity >= 3
+                  ? "has-threat"
+                  : a.max_severity === 2
+                    ? "has-watch"
+                    : a.max_severity === 1
+                      ? "has-note"
+                      : a.verdict === "clean"
+                        ? "is-clean"
+                        : ""
+              }`}
               key={a.event_id}
             >
               <div className="online-head">
@@ -188,10 +208,24 @@ export default function Devices({
                 </div>
                 <span
                   className={`badge ${
-                    a.threats > 0 ? "threat" : a.verdict === "clean" ? "ok" : "warn"
+                    a.max_severity >= 3
+                      ? "threat"
+                      : a.max_severity === 2
+                        ? "warn"
+                        : a.threats > 0
+                          ? "info"
+                          : a.verdict === "clean"
+                            ? "ok"
+                            : "warn"
                   }`}
                 >
-                  {a.threats > 0 ? "发现威胁" : VERDICT_LABEL[a.verdict] ?? a.verdict}
+                  {a.max_severity >= 3
+                    ? "发现威胁"
+                    : a.max_severity === 2
+                      ? "发现可疑"
+                      : a.threats > 0
+                        ? "发现提示"
+                        : VERDICT_LABEL[a.verdict] ?? a.verdict}
                 </span>
               </div>
 
@@ -225,8 +259,17 @@ export default function Devices({
               </div>
 
               {a.threats > 0 && (
-                <div className="threat-line">
-                  <span className="threat-dot" />发现 {a.threats} 项威胁，请立即处理
+                <div
+                  className={`threat-line ${
+                    a.max_severity >= 3 ? "" : a.max_severity === 2 ? "watch" : "note"
+                  }`}
+                >
+                  <span className="threat-dot" />
+                  {a.max_severity >= 3
+                    ? `发现 ${a.threats} 项高危威胁，请立即处理`
+                    : a.max_severity === 2
+                      ? `发现 ${a.threats} 项可疑文件，建议确认`
+                      : `发现 ${a.threats} 项低风险提示`}
                 </div>
               )}
               <div className="online-actions">
